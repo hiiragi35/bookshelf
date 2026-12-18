@@ -1,7 +1,15 @@
+from pathlib import Path
+from uuid import uuid4
+from PIL import Image, ImageOps
 from flask import Flask, render_template, request, redirect, url_for
 import sqlite3
 
 app = Flask(__name__)
+
+app.config["MAX_CONTENT_LENGTH"] = 6 * 1024 * 1024
+
+COVER_DIR = Path(app.static_folder) / "covers"
+COVER_DIR.mkdir(parents=True, exist_ok=True)
 
 
 @app.route("/")
@@ -139,3 +147,58 @@ def delete_book(book_id):
     conn.close()
 
     return redirect(url_for("index"))
+
+
+@app.route("/books/<int:book_id>/cover", methods=["POST"])
+def upload_cover(book_id):
+    file = request.files.get("cover")
+
+    if not file or not file.filename:
+        return "画像を選択してください", 400
+
+    conn = sqlite3.connect("bookshelf.db")
+
+    book = conn.execute(
+        "SELECT id FROM books WHERE id = ?",
+        (book_id,)
+    ).fetchone()
+
+    conn.close()
+
+    if book is None:
+        return "書籍が見つかりません", 404
+
+    filename = uuid4().hex + ".jpg"
+    destination = COVER_DIR / filename
+
+    try:
+        with Image.open(
+            file.stream,
+            formats=["JPEG", "PNG", "WEBP"]
+        ) as image:
+
+            if image.width * image.height > 20000000:
+                return "画像の解像度が大きすぎます", 400
+
+            image = ImageOps.exif_transpose(image)
+            image = image.convert("RGB")
+            image.thumbnail((900, 1200))
+
+            image.save(destination, "JPEG", quality=90)
+
+    except (OSError, ValueError, Image.DecompressionBombError):
+        return "有効な画像ファイルではありません", 400
+
+    cover_path = "covers/" + filename
+
+    conn = sqlite3.connect("bookshelf.db")
+
+    conn.execute(
+        "UPDATE books SET cover_path = ? WHERE id = ?",
+        (cover_path, book_id)
+    )
+
+    conn.commit()
+    conn.close()
+
+    return redirect(url_for("edit_book", book_id=book_id))

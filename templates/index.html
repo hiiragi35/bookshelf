@@ -59,6 +59,10 @@
 
 {% for book in books %}
     <div>
+{% if book.cover_path %}
+    <img src="{{ url_for('static', filename=book.cover_path) }}"
+         alt="表紙画像" width="100">
+{% endif %}
         <p>
             {{ book.title }} -
             {{ book.author }} -

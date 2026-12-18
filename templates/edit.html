@@ -55,3 +55,22 @@
     <a href="/">一覧に戻る</a>
 </body>
 </html>
+
+<h2>表紙画像</h2>
+
+{% if book.cover_path %}
+    <img src="{{ url_for('static', filename=book.cover_path) }}"
+         alt="表紙画像" width="150">
+{% endif %}
+
+<form action="{{ url_for('upload_cover', book_id=book.id) }}"
+      method="POST"
+      enctype="multipart/form-data">
+
+    <input type="file" name="cover"
+           accept="image/jpeg,image/png,image/webp"
+           required>
+
+    <button type="submit">画像をアップロード</button>
+
+</form>
