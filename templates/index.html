@@ -34,6 +34,29 @@
 
     <h2>蔵書一覧</h2>
 
+    <form action="/" method="GET">
+    <input type="text" name="q"
+           placeholder="書籍名・著者名"
+           value="{{ q }}">
+
+    <select name="status">
+        {% for value, label in [
+            ('', 'すべて'),
+            ('unread', '未読'),
+            ('reading', '読書中'),
+            ('finished', '読了')
+        ] %}
+            <option value="{{ value }}"
+                {% if status_filter == value %}selected{% endif %}>
+                {{ label }}
+            </option>
+        {% endfor %}
+    </select>
+
+    <button type="submit">検索</button>
+    <a href="/">リセット</a>
+</form>
+
 {% for book in books %}
     <div>
         <p>

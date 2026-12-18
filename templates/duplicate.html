@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>重複登録の確認</title>
+</head>
+<body>
+    <h1>同じ書籍が登録されています</h1>
+
+    <p>書籍名：{{ title }}</p>
+    <p>著者名：{{ author }}</p>
+
+    <p>それでも登録しますか？</p>
+
+    <form action="/books" method="POST">
+        <input type="hidden" name="title" value="{{ title }}">
+        <input type="hidden" name="author" value="{{ author }}">
+        <input type="hidden" name="publisher" value="{{ publisher }}">
+        <input type="hidden" name="confirm_duplicate" value="yes">
+
+        <button type="submit">登録を続ける</button>
+    </form>
+
+    <a href="/">キャンセル</a>
+</body>
+</html>
