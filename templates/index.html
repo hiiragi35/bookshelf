@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bookshelf</title>
+</head>
+<body>
+    <h1>Bookshelf</h1>
+
+    <h2>書籍登録</h2>
+
+    <form action="/books" method="POST">
+        <p>
+            <label>書籍名
+                <input type="text" name="title" required>
+            </label>
+        </p>
+
+        <p>
+            <label>著者名
+                <input type="text" name="author" required>
+            </label>
+        </p>
+
+        <p>
+            <label>出版社
+                <input type="text" name="publisher">
+            </label>
+        </p>
+
+        <button type="submit">登録</button>
+    </form>
+
+    <h2>蔵書一覧</h2>
+
+    {% for book in books %}
+        <p>
+            {{ book.title }} -
+            {{ book.author }} -
+            {{ book.status }}
+        </p>
+    {% else %}
+        <p>書籍が登録されていません。</p>
+    {% endfor %}
+
+</body>
+</html>
