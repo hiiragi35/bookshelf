@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>書籍編集</title>
+</head>
+<body>
+    <h1>書籍情報の編集</h1>
+
+    <form method="POST">
+        <p>書籍名：
+            <input name="title" value="{{ book.title }}" required>
+        </p>
+
+        <p>著者名：
+            <input name="author" value="{{ book.author }}" required>
+        </p>
+
+        <p>出版社：
+            <input name="publisher" value="{{ book.publisher or '' }}">
+        </p>
+
+        <p>読書状況：
+            <select name="status">
+                {% for value, label in [
+                    ('unread', '未読'),
+                    ('reading', '読書中'),
+                    ('finished', '読了')
+                ] %}
+                    <option value="{{ value }}"
+                        {% if book.status == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                {% endfor %}
+            </select>
+        </p>
+
+        <p>読了日：
+            <input type="date" name="finished_date"
+                   value="{{ book.finished_date or '' }}">
+        </p>
+
+        <p>感想：</p>
+        <textarea name="review" rows="5"
+                  cols="30">{{ book.review or '' }}</textarea>
+
+        <p>要約：</p>
+        <textarea name="summary" rows="10"
+                  cols="30">{{ book.summary or '' }}</textarea>
+
+        <p><button type="submit">保存する</button></p>
+    </form>
+
+    <a href="/">一覧に戻る</a>
+</body>
+</html>

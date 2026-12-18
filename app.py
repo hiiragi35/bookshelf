@@ -38,3 +38,67 @@ def add_book():
     conn.close()
 
     return redirect(url_for("index"))
+
+@app.route("/books/<int:book_id>/edit", methods=["GET", "POST"])
+def edit_book(book_id):
+    conn = sqlite3.connect("bookshelf.db")
+    conn.row_factory = sqlite3.Row
+
+    if request.method == "POST":
+        title = request.form.get("title", "").strip()
+        author = request.form.get("author", "").strip()
+        publisher = request.form.get("publisher", "").strip()
+        status = request.form.get("status")
+        finished_date = request.form.get("finished_date") or None
+        review = request.form.get("review", "")
+        summary = request.form.get("summary", "")
+
+        if not title or not author or status not in (
+            "unread", "reading", "finished"
+        ):
+            conn.close()
+            return "入力内容が正しくありません", 400
+
+        conn.execute(
+            """
+            UPDATE books
+            SET title = ?, author = ?, publisher = ?,
+                status = ?, finished_date = ?,
+                review = ?, summary = ?
+            WHERE id = ?
+            """,
+            (title, author, publisher, status,
+             finished_date, review, summary, book_id)
+        )
+
+        conn.commit()
+        conn.close()
+
+        return redirect(url_for("index"))
+
+    book = conn.execute(
+        "SELECT * FROM books WHERE id = ?",
+        (book_id,)
+    ).fetchone()
+
+    conn.close()
+
+    if book is None:
+        return "書籍が見つかりません", 404
+
+    return render_template("edit.html", book=book)
+
+
+@app.route("/books/<int:book_id>/delete", methods=["POST"])
+def delete_book(book_id):
+    conn = sqlite3.connect("bookshelf.db")
+
+    conn.execute(
+        "DELETE FROM books WHERE id = ?",
+        (book_id,)
+    )
+
+    conn.commit()
+    conn.close()
+
+    return redirect(url_for("index"))
