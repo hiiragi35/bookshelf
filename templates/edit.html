@@ -92,6 +92,20 @@
         </div>
     </form>
 
+{% if book.cover_path %}
+    <form action="{{ url_for('delete_cover', book_id=book.id) }}"
+          method="POST"
+          onsubmit="return confirm('表紙画像を削除しますか？')">
+
+        <div class="actions">
+            <button class="danger" type="submit">
+                表紙画像を削除
+            </button>
+        </div>
+
+    </form>
+{% endif %}
+
 </section>
 
 {% endblock %}

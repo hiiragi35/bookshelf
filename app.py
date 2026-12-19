@@ -242,3 +242,39 @@ def dashboard():
         total=total,
         finished_rate=finished_rate
     )
+
+
+@app.route("/books/<int:book_id>/cover/delete", methods=["POST"])
+def delete_cover(book_id):
+    conn = sqlite3.connect("bookshelf.db")
+
+    book = conn.execute(
+        "SELECT cover_path FROM books WHERE id = ?",
+        (book_id,)
+    ).fetchone()
+
+    if book is None:
+        conn.close()
+        return "書籍が見つかりません", 404
+
+    cover_path = book[0]
+
+    conn.execute(
+        "UPDATE books SET cover_path = NULL WHERE id = ?",
+        (book_id,)
+    )
+
+    conn.commit()
+    conn.close()
+
+    if cover_path:
+        covers_dir = (Path(app.static_folder) / "covers").resolve()
+        image_path = (Path(app.static_folder) / cover_path).resolve()
+
+        if image_path.parent == covers_dir:
+            try:
+                image_path.unlink(missing_ok=True)
+            except OSError as e:
+                app.logger.warning("Failed to delete cover: %s", e)
+
+    return redirect(url_for("edit_book", book_id=book_id))
