@@ -4,3 +4,4 @@ __pycache__/
 *.db
 .env
 static/covers/
+.pytest_cache/

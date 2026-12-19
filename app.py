@@ -6,6 +6,12 @@ import sqlite3
 
 app = Flask(__name__)
 
+app.config["DATABASE"] = Path(app.root_path) / "bookshelf.db"
+
+
+def get_db_connection():
+    return sqlite3.connect(app.config["DATABASE"])
+
 app.config["MAX_CONTENT_LENGTH"] = 6 * 1024 * 1024
 
 COVER_DIR = Path(app.static_folder) / "covers"
@@ -31,7 +37,7 @@ def index():
     q = request.args.get("q", "").strip()
     status_filter = request.args.get("status", "")
 
-    conn = sqlite3.connect("bookshelf.db")
+    conn = get_db_connection()
     conn.row_factory = sqlite3.Row
 
     books = conn.execute(
@@ -65,7 +71,7 @@ def add_book():
     if not title or not author:
         return "書籍名と著者名は必須です", 400
 
-    conn = sqlite3.connect("bookshelf.db")
+    conn = get_db_connection()
 
     duplicate = conn.execute(
         """
@@ -100,7 +106,7 @@ def add_book():
 
 @app.route("/books/<int:book_id>/edit", methods=["GET", "POST"])
 def edit_book(book_id):
-    conn = sqlite3.connect("bookshelf.db")
+    conn = get_db_connection()
     conn.row_factory = sqlite3.Row
 
     if request.method == "POST":
@@ -150,7 +156,7 @@ def edit_book(book_id):
 
 @app.route("/books/<int:book_id>/delete", methods=["POST"])
 def delete_book(book_id):
-    conn = sqlite3.connect("bookshelf.db")
+    conn = get_db_connection()
 
     book = conn.execute(
         "SELECT cover_path FROM books WHERE id = ?",
@@ -183,7 +189,7 @@ def upload_cover(book_id):
     if not file or not file.filename:
         return "画像を選択してください", 400
 
-    conn = sqlite3.connect("bookshelf.db")
+    conn = get_db_connection()
 
     book = conn.execute(
         "SELECT id FROM books WHERE id = ?",
@@ -218,7 +224,7 @@ def upload_cover(book_id):
 
     cover_path = "covers/" + filename
 
-    conn = sqlite3.connect("bookshelf.db")
+    conn = get_db_connection()
 
     old_book = conn.execute(
         "SELECT cover_path FROM books WHERE id = ?",
@@ -242,7 +248,7 @@ def upload_cover(book_id):
 
 @app.route("/dashboard")
 def dashboard():
-    conn = sqlite3.connect("bookshelf.db")
+    conn = get_db_connection()
 
     rows = conn.execute(
         """
@@ -282,7 +288,7 @@ def dashboard():
 
 @app.route("/books/<int:book_id>/cover/delete", methods=["POST"])
 def delete_cover(book_id):
-    conn = sqlite3.connect("bookshelf.db")
+    conn = get_db_connection()
 
     book = conn.execute(
         "SELECT cover_path FROM books WHERE id = ?",
