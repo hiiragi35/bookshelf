@@ -202,3 +202,43 @@ def upload_cover(book_id):
     conn.close()
 
     return redirect(url_for("edit_book", book_id=book_id))
+
+
+@app.route("/dashboard")
+def dashboard():
+    conn = sqlite3.connect("bookshelf.db")
+
+    rows = conn.execute(
+        """
+        SELECT status, COUNT(*) AS count
+        FROM books
+        GROUP BY status
+        """
+    ).fetchall()
+
+    conn.close()
+
+    counts = {
+        "unread": 0,
+        "reading": 0,
+        "finished": 0
+    }
+
+    for status, count in rows:
+        counts[status] = count
+
+    total = sum(counts.values())
+
+    if total > 0:
+        finished_rate = round(
+            counts["finished"] / total * 100, 1
+        )
+    else:
+        finished_rate = 0
+
+    return render_template(
+        "dashboard.html",
+        counts=counts,
+        total=total,
+        finished_rate=finished_rate
+    )
