@@ -1,46 +1,41 @@
-<!DOCTYPE html>
-<html lang="ja">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bookshelf</title>
-</head>
-<body>
-    <h1>Bookshelf</h1>
+{% extends "base.html" %}
 
-    <a href="{{ url_for('dashboard') }}">
-    統計
-</a>
+{% block title %}蔵書一覧 | Bookshelf{% endblock %}
 
+{% block content %}
+
+<h1>蔵書一覧</h1>
+
+<section class="panel">
     <h2>書籍登録</h2>
 
-    <form action="/books" method="POST">
-        <p>
-            <label>書籍名
-                <input type="text" name="title" required>
+    <form action="{{ url_for('add_book') }}" method="POST">
+        <div class="form-grid">
+            <label>
+                書籍名
+                <input name="title" required>
             </label>
-        </p>
 
-        <p>
-            <label>著者名
-                <input type="text" name="author" required>
+            <label>
+                著者名
+                <input name="author" required>
             </label>
-        </p>
 
-        <p>
-            <label>出版社
-                <input type="text" name="publisher">
+            <label class="full">
+                出版社
+                <input name="publisher">
             </label>
-        </p>
+        </div>
 
-        <button type="submit">登録</button>
+        <div class="actions">
+            <button type="submit">書籍を登録</button>
+        </div>
     </form>
+</section>
 
-    <h2>蔵書一覧</h2>
-
-    <form action="/" method="GET">
+<form class="filters" action="/" method="GET">
     <input type="text" name="q"
-           placeholder="書籍名・著者名"
+           placeholder="書籍名・著者名で検索"
            value="{{ q }}">
 
     <select name="status">
@@ -58,36 +53,83 @@
     </select>
 
     <button type="submit">検索</button>
-    <a href="/">リセット</a>
+    <a class="button secondary" href="/">リセット</a>
 </form>
 
-{% for book in books %}
-    <div>
-{% if book.cover_path %}
-    <img src="{{ url_for('static', filename=book.cover_path) }}"
-         alt="表紙画像" width="100">
-{% endif %}
-        <p>
-            {{ book.title }} -
-            {{ book.author }} -
-            {{ book.status }}
-        </p>
+<p class="muted">{{ books|length }} 冊の書籍</p>
 
-        <a href="{{ url_for('edit_book', book_id=book.id) }}">
-            編集
-        </a>
+{% set status_labels = {
+    'unread': '未読',
+    'reading': '読書中',
+    'finished': '読了'
+} %}
 
-        <form action="{{ url_for('delete_book', book_id=book.id) }}"
-              method="POST"
-              onsubmit="return confirm('本当に削除しますか？')">
+<div class="book-grid">
 
-            <button type="submit">削除</button>
-        </form>
-    </div>
-    <hr>
-{% else %}
-    <p>書籍が登録されていません。</p>
-{% endfor %}
+    {% for book in books %}
+    <article class="book-card">
 
-</body>
-</html>
+        {% if book.cover_path %}
+            <img class="book-cover"
+                 src="{{ url_for('static', filename=book.cover_path) }}"
+                 alt="表紙">
+        {% else %}
+            <div class="book-cover cover-placeholder">
+                表紙なし
+            </div>
+        {% endif %}
+
+        <div class="book-info">
+
+            <span class="status {{ book.status }}">
+                {{ status_labels[book.status] }}
+            </span>
+
+            <h3>{{ book.title }}</h3>
+            <div class="muted">{{ book.author }}</div>
+            <div class="muted">{{ book.publisher or '' }}</div>
+
+            {% if book.finished_date %}
+                <p class="muted">読了日：{{ book.finished_date }}</p>
+            {% endif %}
+
+            {% if book.review or book.summary %}
+                <details>
+                    <summary>感想・要約を見る</summary>
+
+                    {% if book.review %}
+                        <h4>感想</h4>
+                        <p class="note-text">{{ book.review }}</p>
+                    {% endif %}
+
+                    {% if book.summary %}
+                        <h4>要約</h4>
+                        <p class="note-text">{{ book.summary }}</p>
+                    {% endif %}
+                </details>
+            {% endif %}
+
+            <div class="actions">
+                <a class="button secondary"
+                   href="{{ url_for('edit_book', book_id=book.id) }}">
+                    編集
+                </a>
+
+                <form action="{{ url_for('delete_book', book_id=book.id) }}"
+                      method="POST"
+                      onsubmit="return confirm('本当に削除しますか？')">
+
+                    <button class="danger" type="submit">削除</button>
+                </form>
+            </div>
+
+        </div>
+    </article>
+
+    {% else %}
+        <p>該当する書籍がありません。</p>
+    {% endfor %}
+
+</div>
+
+{% endblock %}

@@ -1,76 +1,97 @@
-<!DOCTYPE html>
-<html lang="ja">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>書籍編集</title>
-</head>
-<body>
-    <h1>書籍情報の編集</h1>
+{% extends "base.html" %}
+
+{% block title %}書籍編集 | Bookshelf{% endblock %}
+
+{% block content %}
+
+<h1>書籍情報の編集</h1>
+
+<section class="panel">
 
     <form method="POST">
-        <p>書籍名：
-            <input name="title" value="{{ book.title }}" required>
-        </p>
+        <div class="form-grid">
 
-        <p>著者名：
-            <input name="author" value="{{ book.author }}" required>
-        </p>
+            <label>
+                書籍名
+                <input name="title" value="{{ book.title }}" required>
+            </label>
 
-        <p>出版社：
-            <input name="publisher" value="{{ book.publisher or '' }}">
-        </p>
+            <label>
+                著者名
+                <input name="author" value="{{ book.author }}" required>
+            </label>
 
-        <p>読書状況：
-            <select name="status">
-                {% for value, label in [
-                    ('unread', '未読'),
-                    ('reading', '読書中'),
-                    ('finished', '読了')
-                ] %}
-                    <option value="{{ value }}"
-                        {% if book.status == value %}selected{% endif %}>
-                        {{ label }}
-                    </option>
-                {% endfor %}
-            </select>
-        </p>
+            <label>
+                出版社
+                <input name="publisher"
+                       value="{{ book.publisher or '' }}">
+            </label>
 
-        <p>読了日：
-            <input type="date" name="finished_date"
-                   value="{{ book.finished_date or '' }}">
-        </p>
+            <label>
+                読書状況
+                <select name="status">
+                    {% for value, label in [
+                        ('unread', '未読'),
+                        ('reading', '読書中'),
+                        ('finished', '読了')
+                    ] %}
+                        <option value="{{ value }}"
+                            {% if book.status == value %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </label>
 
-        <p>感想：</p>
-        <textarea name="review" rows="5"
-                  cols="30">{{ book.review or '' }}</textarea>
+            <label>
+                読了日
+                <input type="date" name="finished_date"
+                       value="{{ book.finished_date or '' }}">
+            </label>
 
-        <p>要約：</p>
-        <textarea name="summary" rows="10"
-                  cols="30">{{ book.summary or '' }}</textarea>
+            <label class="full">
+                感想
+                <textarea name="review" rows="5">{{ book.review or '' }}</textarea>
+            </label>
 
-        <p><button type="submit">保存する</button></p>
+            <label class="full">
+                要約
+                <textarea name="summary" rows="10">{{ book.summary or '' }}</textarea>
+            </label>
+
+        </div>
+
+        <div class="actions">
+            <button type="submit">保存する</button>
+            <a class="button secondary" href="/">一覧に戻る</a>
+        </div>
     </form>
 
-    <a href="/">一覧に戻る</a>
-</body>
-</html>
+</section>
 
-<h2>表紙画像</h2>
+<section class="panel">
 
-{% if book.cover_path %}
-    <img src="{{ url_for('static', filename=book.cover_path) }}"
-         alt="表紙画像" width="150">
-{% endif %}
+    <h2>表紙画像</h2>
 
-<form action="{{ url_for('upload_cover', book_id=book.id) }}"
-      method="POST"
-      enctype="multipart/form-data">
+    {% if book.cover_path %}
+        <img class="cover-preview"
+             src="{{ url_for('static', filename=book.cover_path) }}"
+             alt="表紙画像">
+    {% endif %}
 
-    <input type="file" name="cover"
-           accept="image/jpeg,image/png,image/webp"
-           required>
+    <form action="{{ url_for('upload_cover', book_id=book.id) }}"
+          method="POST"
+          enctype="multipart/form-data">
 
-    <button type="submit">画像をアップロード</button>
+        <input type="file" name="cover"
+               accept="image/jpeg,image/png,image/webp"
+               required>
 
-</form>
+        <div class="actions">
+            <button type="submit">画像をアップロード</button>
+        </div>
+    </form>
+
+</section>
+
+{% endblock %}

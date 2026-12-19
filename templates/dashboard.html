@@ -1,43 +1,50 @@
-<!DOCTYPE html>
-<html lang="ja">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>統計</title>
-</head>
-<body>
-    <h1>統計</h1>
+{% extends "base.html" %}
 
-    <a href="{{ url_for('index') }}">蔵書一覧に戻る</a>
+{% block title %}ダッシュボード | Bookshelf{% endblock %}
 
-    <h2>総蔵書数</h2>
-    <p>{{ total }} 冊</p>
+{% block content %}
 
-    <h2>積読数（未読）</h2>
-    <p>
-        <a href="{{ url_for('index', status='unread') }}">
-            {{ counts.unread }} 冊
-        </a>
-    </p>
+<h1>ダッシュボード</h1>
 
-    <h2>読書中</h2>
-    <p>
-        <a href="{{ url_for('index', status='reading') }}">
-            {{ counts.reading }} 冊
-        </a>
-    </p>
+<div class="stats-grid">
 
-    <h2>読了数</h2>
-    <p>
-        <a href="{{ url_for('index', status='finished') }}">
-            {{ counts.finished }} 冊
-        </a>
-    </p>
+    <a class="stat-card" href="{{ url_for('index') }}">
+        <span class="muted">総蔵書数</span>
+        <strong>{{ total }}</strong>
+        冊
+    </a>
 
+    <a class="stat-card"
+       href="{{ url_for('index', status='unread') }}">
+        <span class="status unread">積読</span>
+        <strong>{{ counts.unread }}</strong>
+        冊
+    </a>
+
+    <a class="stat-card"
+       href="{{ url_for('index', status='reading') }}">
+        <span class="status reading">読書中</span>
+        <strong>{{ counts.reading }}</strong>
+        冊
+    </a>
+
+    <a class="stat-card"
+       href="{{ url_for('index', status='finished') }}">
+        <span class="status finished">読了</span>
+        <strong>{{ counts.finished }}</strong>
+        冊
+    </a>
+
+</div>
+
+<section class="panel">
     <h2>読了率</h2>
-    <progress value="{{ finished_rate }}" max="100">
-    </progress>
-    <p>{{ finished_rate }} %</p>
 
-</body>
-</html>
+    <p><strong>{{ finished_rate }}%</strong></p>
+
+    <progress value="{{ finished_rate }}" max="100">
+        {{ finished_rate }}%
+    </progress>
+</section>
+
+{% endblock %}
