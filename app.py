@@ -11,6 +11,20 @@ app.config["MAX_CONTENT_LENGTH"] = 6 * 1024 * 1024
 COVER_DIR = Path(app.static_folder) / "covers"
 COVER_DIR.mkdir(parents=True, exist_ok=True)
 
+def remove_cover_file(cover_path):
+    if not cover_path:
+        return
+
+    covers_dir = (Path(app.static_folder) / "covers").resolve()
+    image_path = (Path(app.static_folder) / cover_path).resolve()
+
+    if image_path.parent != covers_dir:
+        return
+
+    try:
+        image_path.unlink(missing_ok=True)
+    except OSError as e:
+        app.logger.warning("Failed to delete cover: %s", e)
 
 @app.route("/")
 def index():
@@ -138,6 +152,17 @@ def edit_book(book_id):
 def delete_book(book_id):
     conn = sqlite3.connect("bookshelf.db")
 
+    book = conn.execute(
+        "SELECT cover_path FROM books WHERE id = ?",
+        (book_id,)
+    ).fetchone()
+
+    if book is None:
+        conn.close()
+        return "書籍が見つかりません", 404
+
+    cover_path = book[0]
+
     conn.execute(
         "DELETE FROM books WHERE id = ?",
         (book_id,)
@@ -145,6 +170,8 @@ def delete_book(book_id):
 
     conn.commit()
     conn.close()
+
+    remove_cover_file(cover_path)
 
     return redirect(url_for("index"))
 
@@ -193,6 +220,13 @@ def upload_cover(book_id):
 
     conn = sqlite3.connect("bookshelf.db")
 
+    old_book = conn.execute(
+        "SELECT cover_path FROM books WHERE id = ?",
+        (book_id,)
+    ).fetchone()
+
+    old_cover_path = old_book[0] if old_book else None
+
     conn.execute(
         "UPDATE books SET cover_path = ? WHERE id = ?",
         (cover_path, book_id)
@@ -200,6 +234,8 @@ def upload_cover(book_id):
 
     conn.commit()
     conn.close()
+
+    remove_cover_file(old_cover_path)
 
     return redirect(url_for("edit_book", book_id=book_id))
 
@@ -267,14 +303,6 @@ def delete_cover(book_id):
     conn.commit()
     conn.close()
 
-    if cover_path:
-        covers_dir = (Path(app.static_folder) / "covers").resolve()
-        image_path = (Path(app.static_folder) / cover_path).resolve()
-
-        if image_path.parent == covers_dir:
-            try:
-                image_path.unlink(missing_ok=True)
-            except OSError as e:
-                app.logger.warning("Failed to delete cover: %s", e)
+    remove_cover_file(cover_path)
 
     return redirect(url_for("edit_book", book_id=book_id))
