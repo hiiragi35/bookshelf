@@ -110,8 +110,8 @@ python -m pytest -v
 
 ![画像1](docs/images/bookshelf_image1.png)
 
-![画像2](docs/images/dashboard_image2.png)
+![画像2](docs/images/bookshelf_image2.png)
 
-![画像3](docs/images/dashboard_image3.png)
+![画像3](docs/images/bookshelf_image3.png)
 
-![画像4](docs/images/dashboard_image4.png)
+![画像4](docs/images/bookshelf_image4.png)
