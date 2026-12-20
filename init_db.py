@@ -1,11 +1,18 @@
-import sqlite3
+from pathlib import Path
+from contextlib import closing
 
-conn = sqlite3.connect("bookshelf.db")
+from app import app, get_db_connection
 
-with open("schema.sql", "r", encoding="utf-8") as f:
-    conn.executescript(f.read())
 
-conn.commit()
-conn.close()
+database = Path(app.config["DATABASE"])
+database.parent.mkdir(parents=True, exist_ok=True)
+
+schema_path = Path(app.root_path) / "schema.sql"
+
+with closing(get_db_connection()) as conn:
+    conn.executescript(
+        schema_path.read_text(encoding="utf-8")
+    )
+    conn.commit()
 
 print("Database initialized successfully!")

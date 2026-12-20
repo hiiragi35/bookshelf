@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 from uuid import uuid4
 from PIL import Image, ImageOps
@@ -6,7 +7,12 @@ import sqlite3
 
 app = Flask(__name__)
 
-app.config["DATABASE"] = Path(app.root_path) / "bookshelf.db"
+app.config["DATABASE"] = Path(
+    os.environ.get(
+        "BOOKSHELF_DB_PATH",
+        str(Path(app.root_path) / "bookshelf.db")
+    )
+)
 
 
 def get_db_connection():
